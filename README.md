@@ -36,10 +36,13 @@ code. **Mystery is incomplete information, not withheld information.**
   evidence, communication, and the Constitutional Director.
 - Public session creation, advancement, inspection, export, and restoration.
 - External declarative world-pack validation and deterministic conformance.
+- An optional observer-safe AI gameplay adapter for intent selection, canonical
+  action resolution, environmental description, and dialogue rendering.
 
-Custodian is a framework, not a complete game engine. It deliberately does not
-include narration, an LLM, a graphical interface, multiplayer networking,
-remote pack discovery, or executable pack plugins.
+Custodian is a framework, not a complete game engine. Its optional AI adapter is
+headless and API-key driven; Custodian still does not include a graphical
+interface, multiplayer networking, remote pack discovery, or executable pack
+plugins.
 
 ## Install and run
 
@@ -53,6 +56,12 @@ npm test
 npm run validate
 npm run demo
 npm run replay
+```
+
+Run the small AI-playable reference scenario (an OpenAI API key is required):
+
+```sh
+OPENAI_API_KEY=... npm run play
 ```
 
 Run the learning example or the technical external fixture:

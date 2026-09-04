@@ -1,0 +1,57 @@
+{
+  "id": "threshold-survey",
+  "version": "1.0.0",
+  "kernel_compatibility": "canonical-kernel@v1",
+  "initial_objective": {
+    "timeline": { "pending": [] },
+    "environment": {
+      "locations": { "intake": {}, "service-hall": {}, "observation-room": {} },
+      "signals": {
+        "intake-view": { "location": "intake", "modality": "visual", "content": "Unpainted concrete, a folding table, and a freestanding door frame beneath work lights. A handwritten transit tag is wired to the handle.", "fidelity": 1, "source": "threshold-survey-intake" },
+        "intake-audio": { "location": "intake", "modality": "auditory", "content": "Ventilation pulses unevenly behind the west wall. No fan assembly is visible.", "fidelity": 0.8, "source": "threshold-survey-intake-audio" },
+        "hall-view": { "location": "service-hall", "modality": "visual", "content": "Yellowed wall covering continues past the range of the work lights. Damp carpet meets concrete at an unfinished seam. A wired-glass door interrupts the left wall.", "fidelity": 1, "source": "threshold-survey-hall" },
+        "hall-audio": { "location": "service-hall", "modality": "auditory", "content": "The electrical hum separates into two tones when you stand still.", "fidelity": 0.7, "source": "threshold-survey-hall-audio" },
+        "observation-view": { "location": "observation-room", "modality": "visual", "content": "A narrow monitoring room contains a dead CRT, an empty equipment rack, and a window looking back into a corridor that does not align with the door just used.", "fidelity": 1, "source": "threshold-survey-observation" }
+      },
+      "conditions": { "survey": { "status": "active" } },
+      "hazards": {}
+    },
+    "resources": {},
+    "evidence": [],
+    "messages": [],
+    "actions": []
+  },
+  "observation_capabilities": [
+    { "id": "survey-vision", "modalities": ["visual"] },
+    { "id": "survey-hearing", "modalities": ["auditory"] }
+  ],
+  "execution_rules": [
+    {
+      "id": "enter-service-hall",
+      "intent": "enter-service-hall",
+      "preconditions": [{ "path": "actors.player.position", "equals": "intake" }],
+      "success_effects": [{ "type": "actors.positioned", "domain": "actors", "payload": { "actor_id": "player", "position": "service-hall" } }],
+      "failure": { "status": "BLOCKED", "reason": "the service threshold is not reachable from here" }
+    },
+    {
+      "id": "enter-observation-room",
+      "intent": "enter-observation-room",
+      "preconditions": [{ "path": "actors.player.position", "equals": "service-hall" }],
+      "success_effects": [{ "type": "actors.positioned", "domain": "actors", "payload": { "actor_id": "player", "position": "observation-room" } }],
+      "failure": { "status": "BLOCKED", "reason": "the wired-glass door is not within reach" }
+    },
+    {
+      "id": "return-to-service-hall",
+      "intent": "return-to-service-hall",
+      "preconditions": [{ "path": "actors.player.position", "equals": "observation-room" }],
+      "success_effects": [{ "type": "actors.positioned", "domain": "actors", "payload": { "actor_id": "player", "position": "service-hall" } }],
+      "failure": { "status": "BLOCKED", "reason": "the observation-room exit is not within reach" }
+    },
+    {
+      "id": "record-observation",
+      "intent": "record-observation",
+      "success_effects": [{ "type": "evidence.trace.created", "domain": "evidence", "payload": { "kind": "field_note", "claim": "the operator recorded the locally observable conditions", "origin": "player-action" } }]
+    }
+  ],
+  "rules": []
+}

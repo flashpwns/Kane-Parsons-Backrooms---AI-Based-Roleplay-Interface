@@ -21,7 +21,7 @@ function validateWorldPackConformance({ world_pack, scenarios = [] }) {
     const continuation = {
       id: `conformance-continuation-${scenarioId}`,
       at: (ticks.reduce((latest, tick) => Math.max(latest, tick.at ?? 0), 0) + 1),
-      observers: [...scenario.observers].map((observer) => ({ ...observer, goals: [], plans: [] }))
+      observers: [...scenario.observers].map((observer) => ({ id: observer.id, goals: [], plans: [] }))
     };
     const originalContinuation = restored.ok && !session.complete ? advanceSession({ session, tick: continuation }) : null;
     const restoredContinuation = restored.ok && !restored.session.complete ? advanceSession({ session: restored.session, tick: continuation }) : null;

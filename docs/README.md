@@ -31,6 +31,8 @@ and Reference World Packs fit together without weakening persistence or continui
   content.
 - [`generic-effects.md`](generic-effects.md) defines the public generic
   canonical effect API for declarative world-pack mutations.
+- [`ai-gameplay.md`](ai-gameplay.md) defines the observer-safe AI intent and
+  narration adapter used by playable clients.
 - [`architecture/perception-projection.md`](architecture/perception-projection.md)
   defines projection-pinned observer-local perceptual acquisition.
 - [`architecture/epistemic-decision-pipeline.md`](architecture/epistemic-decision-pipeline.md)

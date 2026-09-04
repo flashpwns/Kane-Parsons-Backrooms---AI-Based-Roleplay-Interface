@@ -4,6 +4,11 @@ All notable changes are documented here.
 
 ## 1.6.0 — Unreleased
 
+- Add an observer-safe, two-phase AI gameplay adapter and OpenAI Responses API
+  Structured Outputs generator.
+- Add the playable `threshold-survey` terminal example.
+- Fix conformance continuation ticks for embodied scenario observers.
+
 - Add public `applySessionEffects` with versioned, setting-neutral generic
   primitives for relocation, relations, object state, transfer, communication,
   time, and semantic event recording.

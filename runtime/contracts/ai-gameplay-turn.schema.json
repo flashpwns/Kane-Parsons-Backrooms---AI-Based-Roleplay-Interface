@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://custodian.dev/schemas/runtime/custodian-ai-gameplay-turn/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "player_input", "selected_action", "action_outcome", "environment", "dialogue", "available_actions", "observer_view", "canonical_event_refs"],
+  "properties": {
+    "version": { "const": "custodian-ai-gameplay-turn@v1" },
+    "player_input": { "type": "string", "minLength": 1 },
+    "selected_action": { "type": "string", "minLength": 1 },
+    "action_outcome": { "enum": ["succeeded", "failed", "rejected"] },
+    "reason": { "type": "string" },
+    "environment": { "type": "string", "minLength": 1 },
+    "dialogue": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["speaker", "text"],
+        "properties": {
+          "speaker": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "available_actions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "observer_view": { "type": "object" },
+    "canonical_event_refs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  }
+}

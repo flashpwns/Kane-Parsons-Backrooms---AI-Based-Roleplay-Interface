@@ -1,0 +1,14 @@
+{
+  "id": "threshold-survey-introduction",
+  "world": { "id": "threshold-survey", "version": "1.0.0" },
+  "actors": [{ "id": "player", "position": "intake" }],
+  "observers": [{
+    "id": "player-view",
+    "actor_id": "player",
+    "origin": "embodied",
+    "capabilities": ["visual", "auditory"],
+    "access": [],
+    "goals": [],
+    "plans": []
+  }]
+}
