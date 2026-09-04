@@ -1,6 +1,7 @@
 .DS_Store
 node_modules/
 coverage/
+artifacts/ai-gameplay-traces/
 .env
 .env.*
 !.env.example

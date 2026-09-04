@@ -1,7 +1,11 @@
 {
   "id": "threshold-survey-introduction",
   "world": { "id": "threshold-survey", "version": "1.0.0" },
-  "actors": [{ "id": "player", "position": "intake" }],
+  "actors": [
+    { "id": "player", "position": "intake" },
+    { "id": "mara", "position": "intake" },
+    { "id": "ellis", "position": "service-hall" }
+  ],
   "observers": [{
     "id": "player-view",
     "actor_id": "player",

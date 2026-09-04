@@ -7,6 +7,8 @@ All notable changes are documented here.
 - Add an observer-safe, two-phase AI gameplay adapter and OpenAI Responses API
   Structured Outputs generator.
 - Add the playable `threshold-survey` terminal example.
+- Add observer-safe developer turn traces, an automated live-model Baseline Demo
+  evidence suite, and the minimum three-location return/report specimen flow.
 - Fix conformance continuation ticks for embodied scenario observers.
 
 - Add public `applySessionEffects` with versioned, setting-neutral generic

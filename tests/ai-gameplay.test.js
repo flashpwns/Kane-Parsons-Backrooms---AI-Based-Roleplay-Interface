@@ -45,6 +45,16 @@ async function main() {
   assert.equal(result.turn.dialogue[0].speaker, "RECORDER");
   assert.equal(new Ajv2020({ strict: false }).compile(turnSchema)(result.turn), true, "turn output matches the UI-facing public contract");
 
+  const traces = [];
+  const traced = await runAIGameTurn({ session: created.session, observer: "player-view", player_input: "Open the service door", generate, trace: (entry) => traces.push(entry) });
+  assert.equal(traced.ok, true);
+  assert.equal(traces.length, 1);
+  assert.deepEqual(traces[0].canonical_action, { selected: "open-service-door", permitted: true });
+  assert.equal(traces[0].authoritative_result.outcome, "succeeded");
+  assert.deepEqual(traces[0].authoritative_result.observer_safe_delta.location, { before: "corridor", after: "threshold" });
+  assert.equal(JSON.stringify(traces[0]).includes("fixture-hidden"), false, "debug trace excludes private source identifiers");
+  assert.equal(Object.hasOwn(traced.turn, "diagnostic_trace"), false, "debug trace is not part of player-facing turn output");
+
   let narratorCalled = false;
   const rejected = await runAIGameTurn({ session: created.session, observer: "player-view", player_input: "Teleport away", generate: async ({ phase }) => {
     if (phase === "narration") narratorCalled = true;
@@ -59,6 +69,11 @@ async function main() {
   assert.equal(fallback.session.projection.objective.actors.player.position, "threshold");
   assert.equal(fallback.turn.environment, "A hidden observation chamber.");
   assert.equal(fallback.diagnostics[0].code, "invalid_ai_narration");
+
+  const fallbackTraces = [];
+  await runAIGameTurn({ session: created.session, observer: "player-view", player_input: "Open the door", trace: (entry) => fallbackTraces.push(entry), generate: async ({ phase }) => phase === "decision" ? { action: "open-service-door" } : { environment: "" } });
+  assert.deepEqual(fallbackTraces[0].failure_classifications, ["tone break"]);
+  assert.equal(fallbackTraces[0].generated_presentation.fallback, true);
 
   const requests = [];
   const openai = createOpenAIResponsesGenerator({ apiKey: "test-key", model: "test-model", fetch: async (url, options) => {

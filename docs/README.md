@@ -33,6 +33,9 @@ and Reference World Packs fit together without weakening persistence or continui
   canonical effect API for declarative world-pack mutations.
 - [`ai-gameplay.md`](ai-gameplay.md) defines the observer-safe AI intent and
   narration adapter used by playable clients.
+- [`baseline-demo-integration-gate.md`](baseline-demo-integration-gate.md)
+  defines the player-facing acceptance contract and records the desktop seam
+  that must be supplied by an owning application.
 - [`architecture/perception-projection.md`](architecture/perception-projection.md)
   defines projection-pinned observer-local perceptual acquisition.
 - [`architecture/epistemic-decision-pipeline.md`](architecture/epistemic-decision-pipeline.md)

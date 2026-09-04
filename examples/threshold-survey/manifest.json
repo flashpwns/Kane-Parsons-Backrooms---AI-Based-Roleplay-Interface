@@ -9,8 +9,10 @@
       "signals": {
         "intake-view": { "location": "intake", "modality": "visual", "content": "Unpainted concrete, a folding table, and a freestanding door frame beneath work lights. A handwritten transit tag is wired to the handle.", "fidelity": 1, "source": "threshold-survey-intake" },
         "intake-audio": { "location": "intake", "modality": "auditory", "content": "Ventilation pulses unevenly behind the west wall. No fan assembly is visible.", "fidelity": 0.8, "source": "threshold-survey-intake-audio" },
+        "intake-coworker": { "location": "intake", "modality": "visual", "content": "Mara waits beside the folding table with the intake ledger open and a pencil held against the current line.", "fidelity": 1, "source": "threshold-survey-intake-coworker" },
         "hall-view": { "location": "service-hall", "modality": "visual", "content": "Yellowed wall covering continues past the range of the work lights. Damp carpet meets concrete at an unfinished seam. A wired-glass door interrupts the left wall.", "fidelity": 1, "source": "threshold-survey-hall" },
         "hall-audio": { "location": "service-hall", "modality": "auditory", "content": "The electrical hum separates into two tones when you stand still.", "fidelity": 0.7, "source": "threshold-survey-hall-audio" },
+        "hall-coworker": { "location": "service-hall", "modality": "visual", "content": "Ellis remains at the cable marker near the freestanding frame, watching the operator and the return route.", "fidelity": 1, "source": "threshold-survey-hall-coworker" },
         "observation-view": { "location": "observation-room", "modality": "visual", "content": "A narrow monitoring room contains a dead CRT, an empty equipment rack, and a window looking back into a corridor that does not align with the door just used.", "fidelity": 1, "source": "threshold-survey-observation" }
       },
       "conditions": { "survey": { "status": "active" } },
@@ -48,9 +50,40 @@
       "failure": { "status": "BLOCKED", "reason": "the observation-room exit is not within reach" }
     },
     {
+      "id": "return-to-intake",
+      "intent": "return-to-intake",
+      "preconditions": [{ "path": "actors.player.position", "equals": "service-hall" }],
+      "success_effects": [{ "type": "actors.positioned", "domain": "actors", "payload": { "actor_id": "player", "position": "intake" } }],
+      "failure": { "status": "BLOCKED", "reason": "the intake threshold is not reachable from here" }
+    },
+    {
       "id": "record-observation",
       "intent": "record-observation",
       "success_effects": [{ "type": "evidence.trace.created", "domain": "evidence", "payload": { "kind": "field_note", "claim": "the operator recorded the locally observable conditions", "origin": "player-action" } }]
+    },
+    {
+      "id": "observe-surroundings",
+      "intent": "observe-surroundings",
+      "success_effects": []
+    },
+    {
+      "id": "speak-to-coworker",
+      "intent": "speak-to-coworker",
+      "success_effects": [{ "type": "communication.player-addressed-coworker", "domain": "communication", "payload": { "speaker": "player", "recipients": ["local-coworker"], "claim": "the operator addressed a locally observable coworker" } }]
+    },
+    {
+      "id": "attempt-unavailable-action",
+      "intent": "attempt-unavailable-action",
+      "preconditions": [{ "path": "environment.conditions.survey.status", "equals": "unavailable" }],
+      "success_effects": [],
+      "failure": { "status": "BLOCKED", "reason": "the attempted action is not physically available" }
+    },
+    {
+      "id": "submit-field-report",
+      "intent": "submit-field-report",
+      "preconditions": [{ "path": "actors.player.position", "equals": "intake" }],
+      "success_effects": [{ "type": "evidence.trace.created", "domain": "evidence", "payload": { "kind": "field_report", "claim": "the operator submitted the recorded survey observations", "origin": "player-action" } }],
+      "failure": { "status": "BLOCKED", "reason": "the intake report station is not within reach" }
     }
   ],
   "rules": []
