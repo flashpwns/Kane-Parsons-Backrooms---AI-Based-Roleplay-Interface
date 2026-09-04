@@ -39,6 +39,42 @@ Structured Outputs, does not store responses, and defaults to `gpt-5.4-mini`.
 Applications may inject any async `generate` function with the same request
 shape for local models, tests, or another provider.
 
+## Host-owned authority adapter
+
+An application that already owns a richer canonical session may pass a trusted
+host adapter instead of creating a second Custodian session:
+
+```js
+const result = await runAIGameTurn({
+  session: existingHostSession,
+  observer,
+  player_input,
+  generate,
+  host_adapter: {
+    version: HOST_ADAPTER_VERSION,
+    async runTurn({ session, observer, player_input, generate, trace }) {
+      // Interpret, resolve, project, present, and validate through the host's
+      // existing authorities. Do not create or replace `session`.
+      return { ok: true, session, turn, diagnostics: [] };
+    }
+  }
+});
+```
+
+`runTurn` receives exactly `{ session, observer, player_input, generate, trace }`
+and must return exactly `{ ok: true, session, turn, diagnostics }`. The returned
+`session` must be the same object by identity. Custodian rejects replacement
+sessions with `host_session_identity_changed`; a host adapter therefore cannot
+silently introduce a parallel session authority.
+
+The host turn is
+`custodian-ai-gameplay-host-turn@v1` with `status` (`resolved`, `clarification`,
+or `rejected`), the unchanged `player_input`, nullable `action_outcome` and
+`reason`, non-empty observer-safe `environment`, bounded `dialogue`, and
+`canonical_event_refs`. The host remains responsible for canonical resolution,
+persistence, observer projection, and presentation validation. Custodian owns
+the stable package entry point, envelope validation, and session-identity guard.
+
 ## Developer-only turn traces
 
 Pass a `trace` callback to receive one observer-safe diagnostic record after a

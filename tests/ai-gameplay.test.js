@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const Ajv2020 = require("ajv/dist/2020");
-const { createSession, runAIGameTurn, createOpenAIResponsesGenerator, stableSerialize, validateWorldPackConformance } = require("../index.js");
+const { createSession, runAIGameTurn, createOpenAIResponsesGenerator, HOST_ADAPTER_VERSION, stableSerialize, validateWorldPackConformance } = require("../index.js");
 const turnSchema = require("../runtime/contracts/ai-gameplay-turn.schema.json");
 
 const pack = {
@@ -87,6 +87,60 @@ async function main() {
   assert.equal(body.text.format.type, "json_schema");
   assert.equal(body.text.format.strict, true);
   assert.equal(requests[0].options.headers.authorization, "Bearer test-key");
+
+  const hostSession = { id: "yellow-beast-run", events: [] };
+  let receivedSession;
+  const hostResult = await runAIGameTurn({
+    session: hostSession,
+    observer: "field-operator",
+    player_input: "Measure the passage while Mara checks the fixture.",
+    generate,
+    host_adapter: {
+      version: HOST_ADAPTER_VERSION,
+      async runTurn(input) {
+        receivedSession = input.session;
+        input.session.events.push("coordinated-interval-committed");
+        return {
+          ok: true,
+          session: input.session,
+          turn: {
+            version: "custodian-ai-gameplay-host-turn@v1",
+            status: "resolved",
+            player_input: input.player_input,
+            action_outcome: "coordinated-interval-resolved",
+            reason: "The measurement and inspection resolve in one interval.",
+            environment: "The passage measurement is recorded while Mara completes the nearby inspection.",
+            dialogue: [],
+            canonical_event_refs: ["coordinated.interval.resolved"]
+          },
+          diagnostics: []
+        };
+      }
+    }
+  });
+  assert.equal(hostResult.ok, true);
+  assert.equal(receivedSession, hostSession, "the adapter receives the existing host session");
+  assert.equal(hostResult.session, hostSession, "the package returns the same host session object");
+  assert.deepEqual(hostSession.events, ["coordinated-interval-committed"], "one host authority commits the turn once");
+
+  const replacement = await runAIGameTurn({
+    session: hostSession,
+    observer: "field-operator",
+    player_input: "Wait.",
+    generate,
+    host_adapter: {
+      version: HOST_ADAPTER_VERSION,
+      async runTurn(input) {
+        return {
+          ok: true,
+          session: { ...input.session },
+          turn: { version: "custodian-ai-gameplay-host-turn@v1", status: "resolved", player_input: input.player_input, action_outcome: "waited", reason: null, environment: "The interval passes.", dialogue: [], canonical_event_refs: [] },
+          diagnostics: []
+        };
+      }
+    }
+  });
+  assert.equal(replacement.error.details.reason, "host_session_identity_changed", "a host adapter cannot replace or fork the authoritative session");
   console.log("validated observer-safe AI intent selection, canonical execution, and in-universe rendering");
 }
 

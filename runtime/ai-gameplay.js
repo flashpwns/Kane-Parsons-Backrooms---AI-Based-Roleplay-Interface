@@ -2,6 +2,8 @@
 
 const { getAvailableSessionActions, inspectSessionObserver, submitSessionAction } = require("./session-api.js");
 
+const HOST_ADAPTER_VERSION = "custodian-ai-gameplay-host-adapter@v1";
+
 const TONE_POLICY = [
   "Render a fan-made, source-conscious interpretation of the Kane Parsons Backrooms setting.",
   "Favor concrete material observation, institutional language, recording artifacts, and spatial uncertainty over genre exposition.",
@@ -42,6 +44,43 @@ function validText(value, maximum) {
 
 function validNarration(value) {
   return value && typeof value === "object" && Object.keys(value).every((key) => ["environment", "dialogue"].includes(key)) && validText(value.environment, 1200) && Array.isArray(value.dialogue) && value.dialogue.length <= 4 && value.dialogue.every((line) => line && typeof line === "object" && Object.keys(line).every((key) => ["speaker", "text"].includes(key)) && validText(line.speaker, 80) && validText(line.text, 500));
+}
+
+function validHostTurn(turn, playerInput) {
+  const allowed = new Set(["version", "status", "player_input", "action_outcome", "reason", "environment", "dialogue", "canonical_event_refs"]);
+  return turn && typeof turn === "object" && !Array.isArray(turn)
+    && Object.keys(turn).every((key) => allowed.has(key))
+    && turn.version === "custodian-ai-gameplay-host-turn@v1"
+    && ["resolved", "clarification", "rejected"].includes(turn.status)
+    && turn.player_input === playerInput
+    && (turn.action_outcome === null || validText(turn.action_outcome, 200))
+    && (turn.reason === null || typeof turn.reason === "string")
+    && validText(turn.environment, 2400)
+    && Array.isArray(turn.dialogue)
+    && turn.dialogue.length <= 12
+    && turn.dialogue.every((line) => line && typeof line === "object" && Object.keys(line).every((key) => ["speaker", "text"].includes(key)) && validText(line.speaker, 80) && validText(line.text, 500))
+    && Array.isArray(turn.canonical_event_refs)
+    && turn.canonical_event_refs.every((ref) => typeof ref === "string" && ref.length <= 300);
+}
+
+async function runHostAIGameTurn({ session, observer, player_input, generate, trace, host_adapter }) {
+  if (!host_adapter || typeof host_adapter !== "object" || Array.isArray(host_adapter)
+    || host_adapter.version !== HOST_ADAPTER_VERSION || typeof host_adapter.runTurn !== "function") {
+    return gameplayError("invalid_host_adapter");
+  }
+  let result;
+  try {
+    result = await host_adapter.runTurn({ session, observer, player_input, generate, trace });
+  } catch (cause) {
+    return gameplayError("host_adapter_failed", { message: cause?.message ?? String(cause) });
+  }
+  if (!result || typeof result !== "object" || Array.isArray(result)
+    || Object.keys(result).some((key) => !["ok", "session", "turn", "diagnostics"].includes(key))
+    || result.ok !== true) return gameplayError("invalid_host_adapter_result");
+  if (result.session !== session) return gameplayError("host_session_identity_changed");
+  if (!validHostTurn(result.turn, player_input)) return gameplayError("invalid_host_turn");
+  if (!Array.isArray(result.diagnostics)) return gameplayError("invalid_host_diagnostics");
+  return result;
 }
 
 function fallbackNarration(view) {
@@ -95,8 +134,9 @@ function traceBase(player_input, before) {
   };
 }
 
-async function runAIGameTurn({ session, observer, player_input, generate, trace } = {}) {
+async function runAIGameTurn({ session, observer, player_input, generate, trace, host_adapter } = {}) {
   if (!session || !validText(observer, 200) || !validText(player_input, 4000) || typeof generate !== "function") return gameplayError("malformed_request");
+  if (host_adapter !== undefined) return runHostAIGameTurn({ session, observer, player_input, generate, trace, host_adapter });
   const available = getAvailableSessionActions({ session, actor: observer });
   if (!available.ok) return available;
   if (!available.actions.length) return gameplayError("no_available_actions");
@@ -207,4 +247,4 @@ async function runAIGameTurn({ session, observer, player_input, generate, trace 
   };
 }
 
-module.exports = { TONE_POLICY, collectObserverView, runAIGameTurn };
+module.exports = { HOST_ADAPTER_VERSION, TONE_POLICY, collectObserverView, runAIGameTurn };
